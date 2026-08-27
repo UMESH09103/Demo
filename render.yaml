@@ -1,31 +1,16 @@
 services:
-  # =======================================================
-  # 1. Backend Web Service (Node.js + Express + MongoDB)
-  # =======================================================
+  # ===================================================================
+  # Unified Full-Stack Web Service (Frontend + Backend on 1 Service)
+  # ===================================================================
   - type: web
-    name: todo-backend
+    name: taskflow-app
     runtime: node
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: npm install --prefix frontend && npm run build --prefix frontend && npm install --prefix backend
+    startCommand: node backend/src/server.js
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 10000
       - key: MONGODB_URI
-        sync: false # Prompts you to enter your MongoDB Atlas URI in Render dashboard
-
-  # =======================================================
-  # 2. Frontend Static Site (React Native Web / Expo)
-  # =======================================================
-  - type: web
-    name: todo-frontend
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    staticPublishPath: ./dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
+        sync: false

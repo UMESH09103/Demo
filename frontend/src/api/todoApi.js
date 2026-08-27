@@ -6,8 +6,12 @@ const STORAGE_KEY_API_URL = '@todo_api_base_url';
 
 // Auto-detect host IP if running via Expo Go on physical device or emulator
 export const getDefaultApiUrl = () => {
-  if (Platform.OS === 'web') {
-    return 'http://localhost:5000/api/todos';
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.origin) {
+    // If running on custom dev port 8081 or 19006, point to port 5000, otherwise same-origin
+    if (window.location.port === '8081' || window.location.port === '19006') {
+      return `http://${window.location.hostname}:5000/api/todos`;
+    }
+    return `${window.location.origin}/api/todos`;
   }
 
   // If running via Expo Go, hostUri has the format "192.168.X.X:8081"

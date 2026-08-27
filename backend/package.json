@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "build": "cd ../frontend && npm install && npm run build && cd ../backend && npm install",
     "dev": "nodemon src/server.js"
   },
   "keywords": ["express", "mongodb", "mongoose", "todo-api"],

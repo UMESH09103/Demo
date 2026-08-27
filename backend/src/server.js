@@ -24,60 +24,13 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
+const path = require('path');
+const fs = require('fs');
+
 // Favicon handler
 app.get('/favicon.ico', (req, res) => res.status(204).end());
 
-// Root & Health check routes
-app.get('/', (req, res) => {
-  if (req.accepts('html')) {
-    return res.send(`
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>TaskFlow Backend API</title>
-        <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0B0F19; color: #F8FAFC; padding: 40px 20px; text-align: center; }
-          .card { max-width: 600px; margin: 0 auto; background: #151D2F; border: 1px solid #24324D; border-radius: 16px; padding: 32px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-          h1 { color: #6366F1; margin-bottom: 8px; font-size: 26px; }
-          .badge { display: inline-block; background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 20px; }
-          .endpoints { text-align: left; background: #1E293B; border-radius: 10px; padding: 16px; margin-top: 20px; font-family: monospace; font-size: 14px; }
-          .endpoint { margin: 8px 0; }
-          .endpoint a { color: #06B6D4; text-decoration: none; font-weight: bold; }
-          .endpoint a:hover { text-decoration: underline; }
-          .method { display: inline-block; width: 50px; color: #10B981; font-weight: bold; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <h1>🚀 TaskFlow Backend API</h1>
-          <div class="badge">● Status: Live & Connected to MongoDB Atlas</div>
-          <p style="color: #94A3B8; font-size: 15px; margin: 0;">Your Express REST API is running successfully in production on Render.</p>
-          <div class="endpoints">
-            <div style="color: #94A3B8; margin-bottom: 8px; font-size: 12px; text-transform: uppercase;">Available Endpoints:</div>
-            <div class="endpoint"><span class="method">GET</span> <a href="/api/todos" target="_blank">/api/todos</a></div>
-            <div class="endpoint"><span class="method">GET</span> <a href="/api/todos/stats/overview" target="_blank">/api/todos/stats/overview</a></div>
-            <div class="endpoint"><span class="method">GET</span> <a href="/api/health" target="_blank">/api/health</a></div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `);
-  }
-
-  res.json({
-    message: '🚀 React Native Todo App Backend API is running',
-    version: '1.0.0',
-    status: 'online',
-    endpoints: {
-      todos: '/api/todos',
-      stats: '/api/todos/stats/overview',
-      health: '/api/health',
-    },
-  });
-});
-
+// Health Check API
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'healthy',
@@ -88,6 +41,44 @@ app.get('/api/health', (req, res) => {
 
 // API Routes
 app.use('/api/todos', todoRoutes);
+
+// Serve Frontend Static Build if available
+const frontendDistPath = path.join(__dirname, '../../frontend/dist');
+const localDistPath = path.join(__dirname, '../public');
+
+let staticPath = null;
+if (fs.existsSync(frontendDistPath)) {
+  staticPath = frontendDistPath;
+} else if (fs.existsSync(localDistPath)) {
+  staticPath = localDistPath;
+}
+
+if (staticPath) {
+  console.log(`📦 Serving static frontend from: ${staticPath}`);
+  app.use(express.static(staticPath));
+
+  // SPA fallback for all frontend routes
+  app.get('*', (req, res, next) => {
+    if (req.originalUrl.startsWith('/api')) {
+      return next();
+    }
+    res.sendFile(path.join(staticPath, 'index.html'));
+  });
+} else {
+  // Fallback API info if frontend is not built
+  app.get('/', (req, res) => {
+    res.json({
+      message: '🚀 React Native Todo App Backend API is running',
+      version: '1.0.0',
+      status: 'online',
+      endpoints: {
+        todos: '/api/todos',
+        stats: '/api/todos/stats/overview',
+        health: '/api/health',
+      },
+    });
+  });
+}
 
 // Error Handling Middleware
 app.use(notFound);
