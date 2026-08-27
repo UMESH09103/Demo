@@ -1,0 +1,31 @@
+services:
+  # =======================================================
+  # 1. Backend Web Service (Node.js + Express + MongoDB)
+  # =======================================================
+  - type: web
+    name: todo-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false # Prompts you to enter your MongoDB Atlas URI in Render dashboard
+
+  # =======================================================
+  # 2. Frontend Static Site (React Native Web / Expo)
+  # =======================================================
+  - type: web
+    name: todo-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

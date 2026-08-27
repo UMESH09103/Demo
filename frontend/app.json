@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "TaskFlow - Modern To-Do",
+    "slug": "todo-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0B0F19"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
